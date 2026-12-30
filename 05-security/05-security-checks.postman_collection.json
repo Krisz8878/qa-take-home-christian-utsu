@@ -1,0 +1,63 @@
+{
+  "info": {
+    "name": "ParaBank Security Checks",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Run security checks",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const base = 'https://parabank.parasoft.com/parabank/services/bank';",
+              "const call = (path, method = 'GET') => new Promise((res, rej) => pm.sendRequest(",
+              "  { url: base + path, method, header: { Accept: 'application/json' } },",
+              "  (e, r) => e ? rej(e) : res(r)));",
+              "const log = (m) => console.log('S5 | ' + m);",
+              "const balance = async (id) => (await call('/accounts/' + id)).json().balance;",
+              "",
+              "(async () => {",
+              "  const user = async (u, p) => {",
+              "    const c = (await call(`/login/${u}/${p}`)).json();",
+              "    const list = (await call(`/customers/${c.id}/accounts`)).json();",
+              "    return { id: c.id, acc: list.sort((x, y) => y.balance - x.balance)[0].id };",
+              "  };",
+              "  const A = await user('sftest', '4321');",
+              "  const B = await user('sftestb', '4321');",
+              "  log(`A customer ${A.id} account ${A.acc}; B customer ${B.id} account ${B.acc}`);",
+              "",
+              "  // Test 1: read User B's data with no token or session for B",
+              "  const r1 = await call(`/customers/${B.id}/accounts`);",
+              "  log(`T1 accounts of B: ${r1.code} ${r1.text()}`);",
+              "  const r2 = await call(`/accounts/${B.acc}/transactions`);",
+              "  log(`T1 transactions of B: ${r2.code} ${r2.text().slice(0, 300)}`);",
+              "",
+              "  // Test 2: move money out of User B's account into A's",
+              "  let a = await balance(A.acc), b = await balance(B.acc);",
+              "  const r3 = await call(`/transfer?fromAccountId=${B.acc}&toAccountId=${A.acc}&amount=1`, 'POST');",
+              "  log(`T2 transfer B to A: ${r3.code} ${r3.text()}`);",
+              "  log(`T2 balance A ${a} -> ${await balance(A.acc)}; B ${b} -> ${await balance(B.acc)}`);",
+              "",
+              "  // Test 3: identical request twice at the same moment",
+              "  a = await balance(A.acc);",
+              "  const path = `/transfer?fromAccountId=${A.acc}&toAccountId=${B.acc}&amount=2`;",
+              "  const both = await Promise.all([call(path, 'POST'), call(path, 'POST')]);",
+              "  log(`T3 responses: ${both.map(r => r.code + ' ' + r.text()).join(' | ')}`);",
+              "  log(`T3 balance A ${a} -> ${await balance(A.acc)}`);",
+              "  log('DONE');",
+              "})();"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "https://parabank.parasoft.com/parabank/services/bank/login/sftest/4321"
+      }
+    }
+  ]
+}
