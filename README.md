@@ -2,6 +2,19 @@
 
 Code and evidence: https://github.com/Krisz8878/qa-take-home-christian-utsu
 
+## Summary in simple terms
+
+I tested a practice online bank. The most serious problems found:
+
+- Someone who is not logged in can see another customer's account.
+- Money can be taken out of another customer's account.
+- You can send more money than you have, or send a negative amount.
+- Sending the same transfer twice, or double-clicking the button, takes the money twice.
+
+## How I used AI
+
+I used Claude (an AI chat assistant). It drafted the documents, wrote the scripts and test code, and ran the database queries. I set up the tools, ran the Postman, security, web and performance tests, collected the screenshots and reviewed this document.
+
 ## How to run
 
 - **02 Postman:** import the collection and environment, select the ParaBank environment and run the collection with the Collection Runner.
@@ -14,7 +27,7 @@ The ParaBank demo resets its data, so the test users may need to be registered a
 
 ## Time spent
 
-Clockify total at the time of the screenshot: 2 h 21 min 33 s (timer still running until submission). The split by section was not tracked separately and is an estimate.
+Clockify total at the time of the screenshot: 2 h 32 min 1 s (timer still running until submission). The split by section was not tracked separately and is an estimate.
 
 | Section | Minutes (estimated) |
 |---|---|
@@ -27,7 +40,7 @@ Clockify total at the time of the screenshot: 2 h 21 min 33 s (timer still runni
 | 7. Test cases | 7 |
 | 8. Database | 7 |
 | 9. k6 | 20 |
-| Packaging and PDF | 24 |
+| Packaging, review and PDF | 34 |
 
 ## Assumptions
 
